@@ -12,9 +12,9 @@ namespace ShopMongoDB.Data
     {
         private IMongoDatabase db;
         
-        public MongoDbService(string database)
+        public MongoDbService(string connectionString, string database)
         {
-            var client = new MongoClient();
+            var client = new MongoClient(connectionString);
             db = client.GetDatabase(database);
         }
 

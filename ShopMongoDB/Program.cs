@@ -1,5 +1,8 @@
 ﻿using ShopMongoDB.Data;
 using ShopMongoDB.Models;
+using Microsoft.Extensions.Configuration;
+using System;
+using System.IO;
 
 namespace ShopMongoDB
 {
@@ -7,7 +10,16 @@ namespace ShopMongoDB
     {
         static async Task Main(string[] args)
         {
-            var mongodb = new MongoDbService("FarmerMarketDB");
+            var builder = new ConfigurationBuilder()
+                .SetBasePath(Directory.GetCurrentDirectory())
+                .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true);
+
+            IConfiguration config = builder.Build();
+
+            var mongoSettings = config.GetSection("MongoDbSettings").Get<MongoDbSettings>();
+
+            var mongodb  = new MongoDbService(mongoSettings.ConnectionString, mongoSettings.DatabaseName);
+
             var shop = new ShopService(mongodb);
 
             var products = await mongodb.GetAllProducts();
@@ -20,6 +32,7 @@ namespace ShopMongoDB
             }
 
             await shop.WelcomeMenuAsync();
+           
         }
     }
 }
