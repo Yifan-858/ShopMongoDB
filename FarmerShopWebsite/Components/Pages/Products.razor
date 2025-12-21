@@ -1,0 +1,73 @@
+﻿@page "/products"
+@using ShopMongoDB.Models
+@using ShopMongoDB.Data
+@using FarmerShopWebsite.Services
+@inject MongoDbService MongoDbService
+@inject CartService CartService
+@inject NavigationManager Nav
+
+<PageTitle>Products</PageTitle>
+
+<h1 class="mb-4">Products</h1>
+
+@if (CartService.Customer != null)
+{
+    <p class="mb-3">
+        Welcome, @CartService.Customer.Level Customer @CartService.Customer.Name!
+    </p>
+}
+
+@if (products == null)
+{
+    <p>Loading products...</p>
+}
+else if (products.Count > 0)
+{
+    <div class="row">
+        @foreach (var product in products)
+        {
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title">@product.ProductName</h5>
+
+                        <p class="card-text">
+                            Price: <strong>@product.Price.ToString("0.00")</strong>
+                        </p>
+
+                        <button class="btn btn-success"
+                                @onclick="() => AddToCart(product)">
+                            Add to Cart
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+}
+else
+{
+    <p>Loading products...</p>
+}
+
+<div class="mt-4 text-end">
+    <button class="btn btn-primary"
+            @onclick="@(() => Nav.NavigateTo("/cart"))">
+        View Cart (@CartService.Items.Count)
+    </button>
+</div>
+
+@code {
+    private List<Product>? products;
+
+    protected override async Task OnInitializedAsync()
+    {
+        products = await MongoDbService.GetAllProducts();
+    }
+
+    private void AddToCart(Product product)
+    {
+        CartService.Add(product);
+    }
+}

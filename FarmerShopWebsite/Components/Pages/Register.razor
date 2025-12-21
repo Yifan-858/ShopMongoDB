@@ -1,0 +1,39 @@
+﻿@page "/register"
+@using ShopMongoDB.Data
+@using ShopMongoDB.Models
+@inject MongoDbService MongoDbService
+@inject NavigationManager Nav
+
+<h3>Register</h3>
+
+<input placeholder="Your Name" @bind="name" />
+<br />
+<input placeholder="Password" type="password" @bind="password" />
+<br />
+<button @onclick="RegisterUser">Register</button>
+
+<p style="color:red">@message</p>
+
+@code {
+    string name = "";
+    string password = "";
+    string message = "";
+
+    async Task RegisterUser()
+    {
+        if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(password))
+        {
+            message = "Name and password are required.";
+            return;
+        }
+
+        var customer = Customer.CreateRandomCustomer(name, password);
+        await MongoDbService.AddCustomer(customer);
+
+        name = string.Empty;
+        password = string.Empty;
+        message = string.Empty;
+
+        Nav.NavigateTo("/login");
+    }
+}

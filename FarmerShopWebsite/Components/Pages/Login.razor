@@ -1,0 +1,48 @@
+﻿@page "/login"
+@using ShopMongoDB.Data
+@using ShopMongoDB.Models
+@using FarmerShopWebsite.Services
+@inject MongoDbService MongoDb
+@inject CartService CartService
+@inject NavigationManager Nav
+
+<h3>Login</h3>
+
+<input placeholder="User Name" @bind="name" />
+<br />
+<input placeholder="Password" type="password" @bind="password" />
+<br />
+<button @onclick="LoginUser">Login</button>
+
+<p style="color:red">@message</p>
+
+@code {
+    string name = "";
+    string password = "";
+    string message = "";
+
+    async Task LoginUser()
+    {
+        var customer = await MongoDb.GetCustomerByName(name);
+
+        if (customer == null)
+        {
+            message = "User not found.";
+            return;
+        }
+
+        if (!customer.VerifyPassword(password))
+        {
+            message = "Invalid password.";
+            return;
+        }
+
+        CartService.SetCustomer(customer);
+
+        name = string.Empty;
+        password = string.Empty;
+        message = string.Empty;
+
+        Nav.NavigateTo("/products");
+    }
+}
